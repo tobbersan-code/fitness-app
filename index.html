@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Træning">
+<meta name="theme-color" content="#111213">
+<meta name="format-detection" content="telephone=no">
+<title>Træningslog</title>
+<link rel="apple-touch-icon" id="ati" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og direkte – en logbog man bruger med kridt på hænderne
+   IDEA: træningstavlen i fitnesscentret + vægtskiver i konkurrencefarver
+   PICTURE: selve loggen – store sæt-rækker, stort ur i bunden
+   COLOUR and TYPE: gummigulv-sort, skive-rød accent, grøn for færdig; Barlow Condensed til tal, Barlow til tekst
+   LAYOUT: én kolonne, dagsknapper øverst, kort pr. øvelse, hviletimer og menu fast i bunden */
+:root{color-scheme:dark;--bg:#111213;--card:#1b1d1f;--card2:#25282b;--line:#33373b;--ink:#f2f1ec;--mut:#9da2a8;--red:#e8392f;--blue:#3b7be8;--green:#2fa45c;--yel:#f2c230;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--num:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 Barlow,-apple-system,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(var(--sat) + 14px) 14px calc(var(--sab) + 150px)}
+h1{font:700 34px/1.05 var(--num);margin:0;letter-spacing:.2px;text-wrap:balance}
+h2{font:700 24px/1.1 var(--num);margin:0 0 10px}
+.sub{color:var(--mut);font-size:15px;margin-top:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -14px 12px;padding:0 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;min-width:58px;height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:700 20px var(--num);display:grid;place-items:center;padding:0 12px}
+.chip small{display:block;font:500 11px Barlow;color:var(--mut);margin-top:-4px}
+.chip.on{background:var(--red);border-color:var(--red)}
+.chip.on small{color:#fff}
+.chip.today:not(.on){border-color:var(--red)}
+.dayhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.btn{min-height:52px;border-radius:14px;padding:0 18px;font-weight:600;background:var(--card2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font:700 22px var(--num);width:100%}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn.ghost{background:none}
+.btn.danger{color:#ff7a70;border-color:#5a2b28}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card.info{background:transparent;border-style:dashed}
+.exhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.part{font-size:13px;color:var(--mut);font-weight:600}
+.exname{font-weight:600;font-size:18px;line-height:1.25}
+.target{font:700 22px/1.1 var(--num);color:var(--yel);text-align:right;max-width:46%;flex:none}
+.fld input::placeholder{color:#4a4f55}
+.last{font-size:14px;color:var(--mut);margin-top:6px}
+.last b{color:var(--ink);font-weight:600}
+details{margin-top:6px}
+summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details p{margin:4px 0 0;font-size:15px;color:#cfd2d4}
+.sets{margin-top:12px;display:grid;gap:8px}
+.set{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 60px;gap:8px;align-items:center}
+.set .n{font:700 20px var(--num);color:var(--mut);text-align:center}
+.fld{position:relative}
+.fld input{width:100%;height:56px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:700 24px var(--num);text-align:center;padding:0 30px 0 8px}
+.fld span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.fld input:focus{border-color:var(--blue);outline:none}
+.ok{height:56px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font:700 26px var(--num);color:var(--mut)}
+.set.done .ok{background:var(--green);border-color:var(--green);color:#fff}
+.set.done input{border-color:#2a5a3b;color:#bfe8cc}
+.setbtns{display:flex;gap:8px;margin-top:10px}
+.run{margin-top:8px;padding:10px 12px;background:var(--card2);border-radius:12px;font-size:16px}
+.run b{display:block;font:700 13px Barlow;color:var(--mut);margin-bottom:2px}
+.rest{text-align:center;padding:40px 16px}
+.rest .big{font:700 56px/1 var(--num);color:var(--mut)}
+.savebar{margin-top:18px;display:grid;gap:10px}
+.edit input,.edit select,.inp{width:100%;min-height:50px;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:0 12px;font-size:17px}
+.edit label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.edit .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+textarea.inp{min-height:120px;padding:10px 12px;font:13px/1.4 ui-monospace,Menlo,monospace}
+/* timer */
+.timer{position:fixed;left:0;right:0;bottom:calc(64px + var(--sab));background:#18191b;border-top:1px solid var(--line);z-index:20}
+.tbar{height:4px;background:var(--line)}
+.tbar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+.trow{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 10px}
+.ttime{font:700 34px/1 var(--num);width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.timer.run .ttime{color:var(--red)}
+.pre{flex:1 1 0;height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font:700 18px var(--num)}
+.pre.on{border-color:var(--ink)}
+.tc{flex:none;width:50px;height:46px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center}
+.tc.go{background:var(--red);border-color:var(--red)}
+.tc svg{width:22px;height:22px;fill:currentColor}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(64px + var(--sab));padding-bottom:var(--sab);background:#0c0d0e;border-top:1px solid var(--line);display:flex;z-index:21}
+nav.tabs button{flex:1;display:grid;place-items:center;align-content:center;gap:2px;font-size:13px;color:var(--mut);font-weight:600}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on svg{stroke:var(--red)}
+/* flash */
+.flash{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;background:var(--red);color:#fff;font:700 64px/1 var(--num);padding:20px}
+.flash small{display:block;font:600 18px Barlow;margin-top:14px;opacity:.9}
+.flash.show{display:grid;animation:fl .5s steps(2) 6}
+@keyframes fl{50%{background:#fff;color:var(--red)}}
+@media (prefers-reduced-motion:reduce){.flash.show{animation:none}}
+/* history */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:10px 0}
+.seg button{flex:1;min-height:42px;border-radius:10px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--card2);color:var(--ink)}
+.fig{position:relative;height:220px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+.stat div{font-size:13px;color:var(--mut)}
+.stat b{display:block;font:700 26px var(--num);color:var(--ink)}
+.hitem{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;min-height:56px}
+.hitem .d{font:700 22px var(--num)}
+.hitem .m{font-size:14px;color:var(--mut)}
+.hdet{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.hdet div{padding:4px 0;display:flex;justify-content:space-between;gap:10px}
+.hdet span:last-child{text-align:right;color:#cfd2d4;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);text-align:center;padding:24px 10px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;width:100%;text-align:left;font-size:17px}
+.sw{flex:none;width:58px;height:34px;border-radius:20px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle[aria-checked=true] .sw{background:var(--green)}
+.toggle[aria-checked=true] .sw::after{transform:translateX(24px)}
+.status{font-size:14px;color:var(--mut);margin-top:6px}
+.status.ok2{color:#7fd39c}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sab));background:var(--ink);color:#111;padding:12px 18px;border-radius:14px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + var(--sab))}
+.modal.show{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px}
+.modal p{margin:0 0 16px;font-size:17px}
+.hide{display:none!important}
+.pill{display:inline-block;font:600 13px Barlow;padding:3px 10px;border-radius:20px;background:var(--card2);color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Træningslog</h1><p class="sub">Indlæser dit program…</p></div>
+
+<div class="timer" id="timer">
+  <div class="tbar"><i id="tprog"></i></div>
+  <div class="trow">
+    <div class="ttime" id="ttime" aria-live="polite">1:30</div>
+    <button class="pre" data-p="60">60s</button><button class="pre" data-p="90">90s</button><button class="pre" data-p="120">2m</button><button class="pre" data-p="180">3m</button>
+    <button class="tc go" id="tplay" aria-label="Start hviletimer"></button>
+    <button class="tc" id="treset" aria-label="Nulstil hviletimer"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+  </div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-t="log"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M9 12h6M18 7v10M21 10v4"/></svg>Træning</button>
+  <button data-t="hist"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Historik</button>
+  <button data-t="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Indstillinger</button>
+</nav>
+
+<div class="flash" id="flash" role="alert">HVILE SLUT<small>Tryk for at lukke – næste sæt!</small></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box"><p id="mtext"></p><div class="grid2"><button class="btn" id="mno">Annullér</button><button class="btn pri" id="myes" style="font-size:20px">OK</button></div></div></div>
+
+<script>
+{
+// ---------- Program (fra dit regneark) ----------
+// [id, del, navn, type, fase1, fase2, fase3, hvorfor]   type: kg | bw | sec | info | run
+const DAYS=[
+["man","Mandag","Ben A – styrke",[
+["man-warm","Opvarmning","Cykel eller romaskine","info","5 min","","","Varm op"],
+["man-tib","Opvarmning","Tibialis raise (siddende, vægt på foden)","kg","2 × 15","2 × 12, tungere","3 × 10, tungere","Styrker forsiden af skinnebenet"],
+["man-bosu","Opvarmning","Étbens balance på BOSU, kast og grib bold","sec","2 × 30 s pr. ben","Lukkede øjne","Makker skubber let","Knæets egen stabilitet – vigtigt uden ACL"],
+["man-snap","Plyo","Snap-downs (land og stå helt stille)","bw","3 × 5","Broad jump med stop, 4 × 3","Étbens hop frem med stop, 4 × 3 pr. ben","Lander med knæet over foden, ikke indad"],
+["man-box","Plyo","Box jump (land oppe på kassen)","bw","4 × 3","Étbens box jump, lav kasse, 3 × 3 pr. ben","Trap bar jump, let, 4 × 3","Eksplosivitet uden hård landing"],
+["man-squat","Styrke","Back squat","kg","4 × 5 (ca. 80 kg)","4 × 4, tungere","5 × 3, tungere","Grundstyrke i benene"],
+["man-rdl","Styrke","Rumænsk dødløft","kg","3 × 8","3 × 6","4 × 5","Baglår holder skinnebenet tilbage og aflaster knæet"],
+["man-bss","Styrke","Bulgarsk split squat (højre ben først)","kg","3 × 8 pr. ben","3 × 6-8, tungere","3 × 6 med pause i bunden","Højre ben arbejder alene og kan ikke gemme sig"],
+["man-nordic","Styrke","Nordic hamstring curl (elastik som hjælp)","bw","3 × 5","3 × 6","3 × 6, mindre hjælp","Stærke baglår beskytter knæet og mod fibersprængninger"],
+["man-calf","Styrke","Siddende lægpres (soleus)","kg","4 × 10","4 × 8, tungere","4 × 6, tungere","Soleus tager stødet i hvert løbeskridt. Mål: 1,5 × kropsvægt"],
+["man-cph","Mave","Copenhagen plank (knæ på bænk)","sec","3 × 20 s pr. side","3 × 30 s","Fod på bænk, 3 × 30 s","Lyske og inderlår – forebygger lyskeskader i fodbold"]]],
+["tir","Tirsdag","Overkrop A – pres, handstand og arme",[
+["tir-warm","Opvarmning","Håndledsopvarmning + band pull-aparts","info","2 min + 2 × 15","","","Gør håndled og skuldre klar til handstand"],
+["tir-y","Opvarmning","Prone Y-løft + udadrotation på skrå bænk","kg","2 × 10","","","Stabile, sunde skuldre"],
+["tir-hs","Skill","Wall walk til handstand (mave mod væg), hold","sec","4 × 20-45 s","Skulder-taps i handstand, 4 × 6","Kick-up til fri handstand, 10 min","Grundlaget for at stå og presse op i handstand"],
+["tir-pike","Styrke","Pike push-up med fødder på bænk","bw","4 × 6-10","Fødder på høj kasse, 4 × 6-10","HSPU-negativer mod væg, 4 × 3-5","Direkte vej mod handstand push-up"],
+["tir-bench","Styrke","Bænkpres med stang","kg","4 × 5 (ca. 65 kg)","4 × 4, tungere","5 × 3, tungere","Dit tunge bænkpres – efter handstand, så skuldrene er friske til balancen"],
+["tir-ohp","Styrke","Stående skulderpres (stang)","kg","4 × 6","4 × 5","5 × 3-5","Ren styrke over hovedet"],
+["tir-incl","Styrke","Skrå bænkpres med håndvægte","kg","3 × 8-10","","","Bryst og forreste skulder"],
+["tir-dips","Styrke","Dips","bw","3 × 8-12","Med vægt, 3 × 6-8","","Triceps til at låse armene i handstand"],
+["tir-face","Styrke","Face pulls","kg","3 × 15","","","Balance mellem pres og træk i skulderen"],
+["tir-tri","Styrke","Triceps pushdown (kabel)","kg","3 × 10-12","","","Triceps"],
+["tir-bi","Styrke","Biceps curl med håndvægte, siddende på skrå bænk","kg","3 × 8-12","","","Håndvægte lader håndleddene finde deres egen vinkel – drej først håndfladen op undervejs"],
+["tir-hlr","Mave","Hængende benløft","bw","3 × 8-12","Toes to bar, 3 × 6-10","","Mave og kompression til at presse op i handstand"],
+["tir-run","Løb","Roligt løb efter styrketræning","run","","","","Mere løb uden en ekstra træningsdag"]]],
+["ons","Onsdag","Løb + underben + mave",[
+["ons-warm","Opvarmning","Gang 5 min + knæløft mod elastik","info","2 × 10 pr. ben","","","Klar til at løbe"],
+["ons-run","Løb","Dagens løb","run","","","","Skinnebenene bygges gradvist op. Smerte højst 2 af 10 morgenen efter"],
+["ons-calf","Underben","Étbens lægløft fra trin, strakt knæ","bw","3 × maks (mål 30)","Med vægt, 3 × 12","3 × 10, tungere","Svag læg-udholdenhed hænger sammen med skinnebensbetændelse"],
+["ons-ev","Underben","Sidelæns fodløft (eversion) med elastik","bw","2 × 15 pr. fod","","","Musklerne på ydersiden af underbenet støtter skinnebenet"],
+["ons-foot","Underben","Håndklæde-curls + short foot","bw","2 × 12","Barfodet balance på ét ben, 2 × 30 s","","Stærk fodbue giver mindre belastning på knæ og skinneben"],
+["ons-cc","Mave – pas A","Cable crunch","kg","3 × 8–12","","","Tung mave med vægt, så den kan progressere"],
+["ons-hlr","Mave – pas A","Hanging knee/leg raise","bw","3 × 8–15","","","Strakte ben, når knæløft er let"],
+["ons-wheel","Mave – pas A","Ab wheel rollout","bw","2 × 6–12","","","Anti-ekstension, stiv krop"],
+["ons-pallof","Mave","Pallof press","kg","3 × 10 pr. side","","","Modstå rotation – vigtigt i retningsskift"],
+["ons-side","Mave","Sideplanke","sec","2 × 40 s pr. side","","","Sidemaven og hoften"],
+["ons-mob","Mobilitet","Knælende skinnebensstræk + soleus-stræk","info","2 × 30 s","","","Bevægelighed i ankel og fod"]]],
+["tor","Torsdag","Ben B – atletisk",[
+["tor-tib","Opvarmning","Tibialis raise","kg","2 × 15","","","Forsiden af skinnebenet"],
+["tor-kot","Opvarmning","Knæ-over-tå split squat med kettlebell","kg","2 × 8 pr. ben","","","Knæ og ankel vænnes til at gå frem over foden"],
+["tor-lat","Opvarmning","Lateral walk med elastik","bw","2 × 12 pr. side","","","Hoften holder knæet ude, så det ikke falder ind"],
+["tor-pogo","Plyo","Pogo-hop (små, stive ankler)","bw","2 × 15 kontakter","Étbens pogo, 3 × 10 pr. ben","Pogo frem/tilbage og sidelæns","Stive, elastiske ankler. Doseres efter skinnebenene"],
+["tor-skater","Plyo","Skater-hop sidelæns med stop","bw","3 × 4 pr. side","Uden stop, 3 × 6","Retningsskift 45° → 90° med bold","Sidelæns landing som i fodbold"],
+["tor-trap","Styrke","Trap bar dødløft","kg","4 × 5","4 × 4","4 × 3, hurtigt op","Hele kroppen, skånsomt for ryggen"],
+["tor-step","Styrke","Step-up på høj kasse (højre ben først)","kg","3 × 8 pr. ben","Med håndvægte","","Kontrol over knæet på ét ben"],
+["tor-slrdl","Styrke","Étbens rumænsk dødløft (håndvægt)","kg","3 × 8 pr. ben","","","Balance, baglår og hofte"],
+["tor-sled","Styrke","Baglæns slædetræk (reps = meter)","kg","4 × 20 m","Tungere","","Stærke lår uden at belaste knæets ledbånd"],
+["tor-hc","Styrke","Hamstring curl i maskine","kg","3 × 10","","","Mere baglår til et knæ uden ACL"],
+["tor-45","Styrke","Étbens 45° rygstræk","kg","3 × 10 pr. ben","","","Baglår og balle"]]],
+["fre","Fredag","Overkrop B – ryg, bryst, arme og calisthenics",[
+["fre-warm","Opvarmning","Scapula pull-ups + håndledsopvarmning","info","2 × 8","","","Skulderblade og håndled klar"],
+["fre-hs","Skill","Handstand: kick-ups mod væg og hold","info","6 min","Forsøg på fri handstand","Press-drills fra kasse","Kort og ofte er den hurtigste vej til balance"],
+["fre-pull","Styrke","Pull-ups (vægt på, når 3 × 10 er let)","bw","4 × 6-10","4 × 5 med vægt","","Ryg og skuldre i balance med al presset"],
+["fre-row","Styrke","Bent-over roning","kg","3 × 8","","","Ryg og holdning"],
+["fre-z","Styrke","Z-press med håndvægte (siddende på gulvet)","kg","3 × 8","","","Pres over hovedet uden at snyde med ryggen"],
+["fre-push","Styrke","Armbøjninger med vægtvest eller fødder højt","bw","3 × 10-15","","","Pres og stabil krop"],
+["fre-lat","Styrke","Side raises","kg","3 × 12-15","","","Bredere skuldre"],
+["fre-db","Styrke","Bænkpres med håndvægte (flad bænk)","kg","3 × 8-10","3 × 6-8, tungere","","Andet bryst-pas i ugen"],
+["fre-ham","Styrke","Hammer curl","kg","3 × 10-12","","","Biceps og underarm – også godt for grebet i pull-ups"],
+["fre-tri","Styrke","Triceps overhead extension (kabel)","kg","3 × 10-12","","","Låser armene i handstand og bænkpres"],
+["fre-lsit","Mave","L-sit på paralletter","sec","4 × 10-20 s","Straddle L-sit","","Kompression – nøglen til at presse op i handstand"],
+["fre-pike","Mave","Siddende pike-løft (kompression)","bw","3 × 10","","","Hoftebøjere og mave til press handstand"],
+["fre-hollow","Mave","Hollow hold","sec","3 × 20-30 s","","","Den stramme krop, du skal bruge i handstand"]]],
+["lor","Lørdag","Løb / fodbold + mavepas B",[
+["lor-warm","Opvarmning","Fodmobilitet + knæløft mod elastik","info","5 min","","","Klar til at løbe"],
+["lor-run","Løb","Ugens længste løb","run","","","","Fodbold først, når kravene i Tests er nået"],
+["lor-calf","Underben","Étbens lægløft, let","bw","2 × 15","","","Valgfrit efter løbet"],
+["lor-cc","Mave – pas B","Cable crunch","kg","3 × 10–15","","","Dit mavepas B"],
+["lor-rc","Mave – pas B","Reverse crunch","bw","3 × 10–15","","","Nederste del af maven"],
+["lor-hkr","Mave – pas B","Hanging knee raise","bw","2 × 10–15","","","Dit mavepas B"]]],
+["son","Søndag","Hvile",[]]];
+// [onsdag, lørdag, tirsdag] pr. uge
+const RUN=[
+["6 × (2 min løb / 1 min gang) på løbebånd eller græs","6 × (2 min løb / 1 min gang)","Intet løb i fase 1"],
+["6 × (3 min løb / 1 min gang)","6 × (3 min løb / 1 min gang)","Intet løb i fase 1"],
+["5 × (4 min løb / 1 min gang)","5 × (4 min løb / 1 min gang)","Intet løb i fase 1"],
+["4 × (5 min løb / 1 min gang)","20 min sammenhængende, roligt","Intet løb i fase 1"],
+["22 min roligt","25 min roligt + 4 × 15 s strides på græs","15 min roligt"],
+["25 min roligt","28 min roligt + 5 strides","15 min roligt"],
+["28 min roligt","30 min roligt + 6 strides","15 min roligt"],
+["20 min roligt","25 min roligt + 4 strides","15 min roligt"],
+["10 min opvarmning + 15 × (30 s hurtigt / 30 s roligt)","6 × 2 min bakkeløb (hårdt, gå ned) eller fodbold*","20 min roligt"],
+["10 min opvarmning + 4 × 4 min hårdt / 3 min jog","30 min roligt + 6 × 40 m sprint ved 80 % eller fodbold*","20 min roligt"],
+["10 min opvarmning + 4 × 4 min hårdt / 3 min jog","Fodbold* eller 6 × 2 min bakkeløb","20 min roligt"],
+["30 min roligt (test: smertefrit?)","Fodbold* eller 30 min roligt + 6 × 40 m sprint ved 90 %","20 min roligt"]];
+
+const DEF=DAYS.map(([id,name,title,ex])=>({id,name,title,ex:ex.map(([eid,part,n,kind,t1,t2,t3,note])=>({id:eid,part,name:n,kind,t1,t2,t3,note}))}));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS='tobias-traening-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayISO=()=>iso(new Date());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fmtN=n=>n==null||n===''||isNaN(n)?'':String(Math.round(n*100)/100).replace('.',',');
+const num=v=>{if(v==null)return null;const s=String(v).trim().replace(',','.');if(s==='')return null;const n=Number(s);return isFinite(n)?n:null};
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const WD=['søn','man','tir','ons','tor','fre','lør'];
+const fmtD=s=>{const d=parseD(s);return WD[d.getDay()]+'. '+d.getDate()+'. '+MON[d.getMonth()]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function blank(){return{v:1,program:null,programAt:0,workouts:[],drafts:{},settings:{start:iso(monday(new Date())),phase:'auto',auto:true,sound:true,preset:90},ui:{tab:'log',day:null}}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(LS))}catch(e){}const b=blank();if(!s||typeof s!=='object')return b;
+  return{...b,...s,settings:{...b.settings,...(s.settings||{})},ui:{...b.ui,...(s.ui||{})},workouts:Array.isArray(s.workouts)?s.workouts:[],drafts:s.drafts||{}}}
+let S=load();
+let lsOK=true;
+function persist(){try{localStorage.setItem(LS,JSON.stringify(S));lsOK=true}catch(e){lsOK=false}}
+let pT=0;function persistSoon(){clearTimeout(pT);pT=setTimeout(persist,300)}
+const prog=()=>S.program||DEF;
+const week=()=>{const w=Math.floor((Date.now()-parseD(S.settings.start).getTime())/864e5/7)+1;return Math.max(1,w)};
+const phase=()=>S.settings.phase!=='auto'?+S.settings.phase:(week()<=4?1:week()<=8?2:3);
+function target(e){if(e.t)return e.t;const p=phase();return p===3?(e.t3||e.t2||e.t1):p===2?(e.t2||e.t1):e.t1}
+function parseT(t){const m=String(t||'').match(/(\d+)\s*[×x]\s*([\d]+(?:\s*[-–]\s*\d+)?|maks)/i);return m?{sets:+m[1],reps:m[2].replace(/\s/g,'')}:null}
+function setCount(e){return(parseT(target(e))||parseT(e.t1)||{sets:3}).sets}
+function lastOf(id,before){for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];if(before&&w.id===before)continue;const x=w.ex.find(x=>x.id===id);if(x&&x.sets.length)return{date:w.date,sets:x.sets}}return null}
+function sortW(){S.workouts.sort((a,b)=>(a.date+a.savedAt)<(b.date+b.savedAt)?-1:1)}
+
+// ---------- Sky-backup (Claude-konto) ----------
+let cloud=null,cloudMsg='';const chain={};
+function cloudWrite(key,fn){if(!cloud)return;chain[key]=(chain[key]||Promise.resolve()).then(fn).then(()=>{cloudMsg='ok';},e=>{cloudMsg=e&&e.code==='quota_exceeded'?'Skyen er fuld – eksportér og slet gamle data':'Kunne ikke synkronisere lige nu';}).then(()=>{if(S.ui.tab==='set')render()})}
+const monthKey=d=>'m-'+d.slice(0,7);
+function pushMonth(m){if(!cloud)return;const ws=S.workouts.filter(w=>monthKey(w.date)===m);cloudWrite(m,()=>ws.length?cloud.col.doc(m).set({workouts:ws}):cloud.col.doc(m).delete())}
+function pushProgram(){if(!cloud)return;cloudWrite('program',()=>cloud.col.doc('program').set({program:S.program,programAt:S.programAt,settings:S.settings}))}
+async function initCloud(){
+  if(!window.claude||typeof window.claude.use!=='function')return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;const id=await user.id();if(!id)return;
+    const col=db.collection('data/users/'+id);
+    const snap=await Promise.race([col.get(),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),10000))]);
+    cloud={col};const byId=new Map(S.workouts.map(w=>[w.id,w]));const months=new Set();let changed=false;
+    for(const d of snap.docs){const v=d.data()||{};
+      if(d.id==='program'){if((v.programAt||0)>(S.programAt||0)){S.program=v.program||null;S.programAt=v.programAt;if(v.settings)S.settings={...S.settings,...v.settings};changed=true}else if((S.programAt||0)>(v.programAt||0))pushProgram()}
+      else if(d.id.startsWith('m-')&&Array.isArray(v.workouts)){for(const w of v.workouts){const l=byId.get(w.id);if(!l||(w.savedAt||0)>(l.savedAt||0)){byId.set(w.id,w);changed=true}}}}
+    const cloudIds=new Set();for(const d of snap.docs){const v=d.data()||{};if(Array.isArray(v.workouts))v.workouts.forEach(w=>cloudIds.add(w.id))}
+    S.workouts=[...byId.values()];sortW();
+    S.workouts.forEach(w=>{if(!cloudIds.has(w.id))months.add(monthKey(w.date))});
+    if(!snap.docs.some(d=>d.id==='program')&&S.programAt)pushProgram();
+    months.forEach(pushMonth);cloudMsg='ok';
+    if(changed){persist();render()}else if(S.ui.tab==='set')render();
+  }catch(e){cloud=null;cloudMsg=e&&e.code==='timeout'?'Kunne ikke nå din Claude-konto – data er stadig gemt på telefonen':''}
+}
+
+// ---------- Hjælpere ----------
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
+function ask(text,yes='OK'){return new Promise(res=>{$('#mtext').textContent=text;$('#myes').textContent=yes;$('#modal').classList.add('show');
+  const done=v=>{$('#modal').classList.remove('show');$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+const curDay=()=>{const p=prog();let id=S.ui.day;if(!p.find(d=>d.id===id)){id=p[(new Date().getDay()+6)%7].id;S.ui.day=id}return p.find(d=>d.id===id)};
+function draft(day){let d=S.drafts[day.id];if(!d||d.date!==todayISO()&&!d.touched){d=S.drafts[day.id]={date:todayISO(),touched:false,ex:{}}}return d}
+function dex(d,e){if(!d.ex[e.id]){const last=lastOf(e.id);const n=setCount(e);const sets=[];for(let i=0;i<n;i++){const l=last?last.sets[Math.min(i,last.sets.length-1)]:null;sets.push({w:l&&l.w!=null?l.w:'',r:l&&l.r!=null?l.r:'',done:false})}d.ex[e.id]={sets}}return d.ex[e.id]}
+const unit=k=>k==='sec'?'sek':k==='kg'?'reps':'reps';
+const runText=(day)=>{const w=Math.min(week(),12)-1;const r=RUN[w];return day==='ons'?r[0]:day==='lor'?r[1]:r[2]};
+let editing=false,openHist=null,histEx=null,histMetric='w',showExport=false;
+
+// ---------- Render ----------
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.ui.tab));
+  const app=$('#app');
+  if(S.ui.tab==='hist')app.innerHTML=hist();else if(S.ui.tab==='set')app.innerHTML=settings();else app.innerHTML=logView();
+  if(S.ui.tab==='hist')drawChart();
+}
+function head(){const w=week();return'Uge '+Math.min(w,12)+(w>12?'+':'')+' · Fase '+phase()}
+function logView(){
+  const p=prog(),day=curDay(),t=(new Date().getDay()+6)%7;
+  let h='<h1>'+esc(day.title)+'</h1><div class="sub">'+head()+' · '+fmtD(todayISO())+'</div>';
+  h+='<div class="chips" role="tablist">'+p.map((d,i)=>'<button class="chip'+(d.id===day.id?' on':'')+(i===t?' today':'')+'" data-day="'+esc(d.id)+'" role="tab" aria-selected="'+(d.id===day.id)+'"><span>'+esc(d.name.slice(0,3))+'<small>'+(i===t?'i dag':'&nbsp;')+'</small></span></button>').join('')+'</div>';
+  if(editing)return h+editView(day);
+  if(!day.ex.length)return h+'<div class="card rest"><div class="big">Hvile</div><p class="sub">Gåtur og let mobilitet. Kroppen bliver stærkere, når den hviler.</p><button class="btn sm" data-act="edit">Tilføj øvelser til dagen</button></div>';
+  const d=draft(day);
+  h+='<div class="dayhead"><div class="pill">'+day.ex.filter(e=>e.kind!=='info'&&e.kind!=='run').length+' øvelser at logge</div><button class="btn sm ghost" data-act="edit">Redigér dag</button></div>';
+  for(const e of day.ex){
+    const tg=target(e);
+    if(e.kind==='info'||e.kind==='run'){
+      h+='<div class="card info"><div class="exhead"><div><div class="part">'+esc(e.part)+'</div><div class="exname">'+esc(e.name)+'</div></div>'+(tg&&e.kind!=='run'?'<div class="target">'+esc(tg)+'</div>':'')+'</div>';
+      if(e.kind==='run')h+='<div class="run"><b>Uge '+Math.min(week(),12)+'</b>'+esc(runText(day.id))+'</div>';
+      if(e.note)h+='<details><summary>Hvorfor</summary><p>'+esc(e.note)+'</p></details>';
+      h+='</div>';continue}
+    const x=dex(d,e),last=lastOf(e.id);
+    h+='<div class="card" data-ex="'+esc(e.id)+'"><div class="exhead"><div><div class="part">'+esc(e.part)+'</div><div class="exname">'+esc(e.name)+'</div></div><div class="target">'+esc(tg)+'</div></div>';
+    h+='<div class="last">'+(last?'Sidst '+fmtD(last.date)+': <b>'+last.sets.map(s=>(s.w?fmtN(s.w)+(e.kind==='kg'?'':'+')+'kg × ':'')+fmtN(s.r)+(e.kind==='sec'?'s':'')).join(' · ')+'</b>':'Ingen tidligere logs endnu')+'</div>';
+    h+='<div class="sets">'+x.sets.map((s,i)=>'<div class="set'+(s.done?' done':'')+'" data-i="'+i+'"><div class="n">'+(i+1)+'</div>'+
+      '<label class="fld"><input inputmode="decimal" enterkeyhint="next" data-f="w" value="'+esc(fmtN(s.w))+'" placeholder="'+(e.kind==='kg'?'0':'+0')+'" aria-label="Sæt '+(i+1)+' kg"><span>kg</span></label>'+
+      '<label class="fld"><input inputmode="numeric" enterkeyhint="done" data-f="r" value="'+esc(fmtN(s.r))+'" placeholder="0" aria-label="Sæt '+(i+1)+' '+unit(e.kind)+'"><span>'+unit(e.kind)+'</span></label>'+
+      '<button class="ok" data-act="done" aria-label="Sæt '+(i+1)+' færdigt" aria-pressed="'+s.done+'">✓</button></div>').join('')+'</div>';
+    h+='<div class="setbtns"><button class="btn sm" data-act="add">+ Sæt</button><button class="btn sm" data-act="rm">− Sæt</button></div>';
+    if(e.note)h+='<details><summary>Hvorfor</summary><p>'+esc(e.note)+'</p></details>';
+    h+='</div>';
+  }
+  h+='<div class="savebar"><button class="btn pri" data-act="save">Gem træning</button><button class="btn sm ghost danger" data-act="clear">Ryd dagens indtastninger</button></div>';
+  return h;
+}
+function editView(day){
+  let h='<div class="dayhead"><div class="sub">Ændringer gemmes med det samme. Historikken følger øvelsen, også hvis du omdøber den.</div><button class="btn sm" data-act="editdone" style="background:var(--green);border-color:var(--green)">Færdig</button></div>';
+  h+='<div class="card edit"><label>Dagens titel</label><input data-ed="title" value="'+esc(day.title)+'"></div>';
+  day.ex.forEach((e,i)=>{h+='<div class="card edit" data-ex="'+esc(e.id)+'"><label>Øvelse '+(i+1)+'</label><input data-ed="name" value="'+esc(e.name)+'">'+
+    '<div class="row2"><div><label>Sæt × reps (fx 4 × 8)</label><input data-ed="t" value="'+esc(target(e))+'"></div><div><label>Type</label><select data-ed="kind">'+
+    [['kg','Vægt + reps'],['bw','Kropsvægt + reps'],['sec','Tid (sek)'],['info','Kun info'],['run','Løb']].map(([v,l])=>'<option value="'+v+'"'+(e.kind===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div></div>'+
+    '<div class="setbtns"><button class="btn sm" data-act="up">↑</button><button class="btn sm" data-act="down">↓</button><button class="btn sm danger" data-act="del">Fjern</button></div></div>'});
+  h+='<button class="btn" style="width:100%" data-act="newex">+ Tilføj øvelse</button>';
+  return h;
+}
+function metricOf(sets,m,kind){let best=null;for(const s of sets){const w=+s.w||0,r=+s.r||0;let v=m==='w'?(kind==='kg'?w:(w||null)):m==='e'?(w&&r?w*(1+r/30):null):r;if(m==='w'&&kind!=='kg'&&!w)v=null;if(v!=null&&v>0&&(best==null||v>best))best=v}return best}
+function hist(){
+  let h='<h1>Historik</h1><div class="sub">'+S.workouts.length+' gemte træninger</div>';
+  const exs=new Map();S.workouts.forEach(w=>w.ex.forEach(x=>{if(x.sets.length)exs.set(x.id,{name:x.name,kind:x.kind})}));
+  if(!S.workouts.length)return h+'<div class="card empty">Når du trykker <b>Gem træning</b>, kommer dine træninger her – med grafer for hver øvelse.</div>';
+  if(!histEx||!exs.has(histEx))histEx=exs.has('man-squat')?'man-squat':[...exs.keys()][0];
+  const k=exs.get(histEx).kind;
+  h+='<div class="card"><h2>Udvikling</h2><select class="inp" id="hsel" aria-label="Vælg øvelse">'+[...exs].sort((a,b)=>a[1].name.localeCompare(b[1].name,'da')).map(([id,v])=>'<option value="'+esc(id)+'"'+(id===histEx?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select>';
+  const opts=k==='sec'?[['r','Længste hold']]:k==='bw'?[['r','Reps'],['w','Ekstra kg']]:[['w','Tungeste'],['e','1RM (est.)'],['r','Reps']];
+  if(!opts.some(o=>o[0]===histMetric))histMetric=opts[0][0];
+  h+='<div class="seg">'+opts.map(([v,l])=>'<button data-metric="'+v+'" class="'+(v===histMetric?'on':'')+'">'+l+'</button>').join('')+'</div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Graf over udvikling"></svg></div><div class="stat" id="stat"></div></div>';
+  h+='<h2 style="margin-top:18px">Træninger</h2>';
+  [...S.workouts].reverse().forEach(w=>{const sets=w.ex.reduce((a,x)=>a+x.sets.length,0),vol=w.ex.reduce((a,x)=>a+(x.kind==='kg'?x.sets.reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0):0),0);
+    h+='<div class="card"><button class="hitem" data-hist="'+esc(w.id)+'" aria-expanded="'+(openHist===w.id)+'"><div><div class="d">'+fmtD(w.date)+'</div><div class="m">'+esc(w.title||w.dayName)+'</div></div><div class="m" style="text-align:right">'+w.ex.length+(w.ex.length===1?' øvelse · ':' øvelser · ')+sets+' sæt'+(vol?'<br>'+fmtN(Math.round(vol))+' kg løftet':'')+'</div></button>';
+    if(openHist===w.id)h+='<div class="hdet">'+w.ex.map(x=>'<div><span>'+esc(x.name)+'</span><span>'+x.sets.map(s=>(s.w?fmtN(s.w)+'×':'')+fmtN(s.r)+(x.kind==='sec'?'s':'')).join(', ')+'</span></div>').join('')+'<div style="margin-top:8px"><span class="m">Uge '+esc(w.week)+' · Fase '+esc(w.phase)+'</span><button class="btn sm danger" data-del="'+esc(w.id)+'">Slet træning</button></div></div>';
+    h+='</div>'});
+  return h;
+}
+function drawChart(){
+  const s=$('#chart');if(!s)return;
+  const kind=(S.workouts.flatMap(w=>w.ex).find(x=>x.id===histEx)||{}).kind;
+  const pts=S.workouts.map(w=>{const x=w.ex.find(x=>x.id===histEx);return x?{d:w.date,v:metricOf(x.sets,histMetric,kind)}:null}).filter(p=>p&&p.v!=null);
+  const u=histMetric==='r'?(kind==='sec'?' s':' reps'):' kg';
+  const st=$('#stat');
+  if(!pts.length){s.innerHTML='';st.innerHTML='<div>Ingen data for denne måling endnu</div>';return}
+  const best=Math.max(...pts.map(p=>p.v)),first=pts[0].v,lastv=pts[pts.length-1].v;
+  st.innerHTML='<div>Seneste<b>'+fmtN(Math.round(lastv*10)/10)+u+'</b></div><div>Bedste<b>'+fmtN(Math.round(best*10)/10)+u+'</b></div><div>Ændring<b>'+(lastv-first>=0?'+':'')+fmtN(Math.round((lastv-first)*10)/10)+u+'</b></div>';
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=40,R=12,T=14,B=26;
+    let lo=Math.min(...pts.map(p=>p.v)),hi=best;if(hi===lo){hi+=1;lo=Math.max(0,lo-1)}const padv=(hi-lo)*.12;lo-=padv;hi+=padv;
+    const X=i=>pts.length===1?L+(W-L-R)/2:L+i*(W-L-R)/(pts.length-1),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+    let g='';for(let j=0;j<=3;j++){const v=lo+(hi-lo)*j/3,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#2a2e32"/><text x="'+(L-6)+'" y="'+(y+4)+'" fill="#9da2a8" font-size="12" text-anchor="end">'+fmtN(Math.round(v))+'</text>'}
+    const line=pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+    const area='M'+X(0)+','+(H-B)+' L'+line.split(' ').join(' L')+' L'+X(pts.length-1)+','+(H-B)+'Z';
+    g+='<path d="'+area+'" fill="rgba(232,57,47,.14)"/><polyline points="'+line+'" fill="none" stroke="#e8392f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    g+=pts.map((p,i)=>'<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="'+(pts.length>30?2.5:4.5)+'" fill="#111213" stroke="#e8392f" stroke-width="2.5"/>').join('');
+    const lab=s=>{const d=parseD(s);return d.getDate()+'. '+MON[d.getMonth()]};
+    g+='<text x="'+X(0)+'" y="'+(H-6)+'" fill="#9da2a8" font-size="12" text-anchor="'+(pts.length===1?'middle':'start')+'">'+lab(pts[0].d)+'</text>';
+    if(pts.length>1)g+='<text x="'+X(pts.length-1)+'" y="'+(H-6)+'" fill="#9da2a8" font-size="12" text-anchor="end">'+lab(pts[pts.length-1].d)+'</text>';
+    s.setAttribute('viewBox','0 0 '+W+' '+H);s.innerHTML=g};
+  window.__draw=draw;draw();if(!window.__ro){window.__ro=new ResizeObserver(()=>{if($('#chart')&&window.__draw)window.__draw()})}window.__ro.disconnect();window.__ro.observe($('#fig'));
+}
+function settings(){
+  const st=S.settings;const tog=(k,l)=>'<button class="toggle" role="switch" data-tog="'+k+'" aria-checked="'+!!st[k]+'"><span>'+l+'</span><span class="sw"></span></button>';
+  let h='<h1>Indstillinger</h1><div class="sub">'+head()+'</div>';
+  h+='<div class="card"><h2>Program</h2><label class="sub" for="start">Programmet startede (mandag i uge 1)</label><input class="inp" type="date" id="start" value="'+esc(st.start)+'" style="margin-top:6px">';
+  h+='<div class="sub" style="margin-top:12px">Fase</div><div class="seg">'+[['auto','Auto'],['1','1'],['2','2'],['3','3']].map(([v,l])=>'<button data-phase="'+v+'" class="'+(String(st.phase)===v?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="sub">Auto skifter fase efter uge 4 og uge 8. Fasen bestemmer, hvilke sæt og reps der vises.</div>';
+  h+='<button class="btn sm danger" data-act="resetprog" style="margin-top:12px">Gendan standardprogrammet</button></div>';
+  h+='<div class="card"><h2>Hviletimer</h2>'+tog('auto','Start timer automatisk, når et sæt er færdigt')+tog('sound','Bip når hvilen er slut')+'<div class="sub">Telefonen kan ikke vibrere fra en webside, så skærmen blinker. Lyden afhænger af lydkontakten på siden af din iPhone.</div></div>';
+  h+='<div class="card"><h2>Backup</h2><div class="grid2"><button class="btn" data-act="export">Eksportér JSON</button><label class="btn" for="imp">Importér fil</label></div><input type="file" id="imp" accept="application/json,.json" class="hide">';
+  if(showExport)h+='<textarea class="inp" id="exptxt" readonly style="margin-top:10px">'+esc(JSON.stringify(exportData()))+'</textarea><button class="btn sm" data-act="copy" style="margin-top:8px">Kopiér</button>';
+  h+='<details style="margin-top:10px"><summary>Indsæt backup som tekst</summary><textarea class="inp" id="imptxt" placeholder="Indsæt JSON her"></textarea><button class="btn sm" data-act="imptxt" style="margin-top:8px">Importér tekst</button></details>';
+  h+='<div class="status'+(cloudMsg==='ok'?' ok2':'')+'">'+(lsOK?'Gemt på denne enhed.':'Telefonen tillader ikke lokal lagring her – eksportér jævnligt.')+' '+(cloud&&cloudMsg==='ok'?'Sikkerhedskopi på din Claude-konto er opdateret.':esc(cloudMsg))+'</div></div>';
+  h+='<div class="card"><h2>Føj til hjemmeskærm</h2><div class="sub">Åbn siden i Safari → Del-knappen → “Føj til hjemmeskærm”. Så åbner den i fuld skærm som en app.</div></div>';
+  h+='<div class="card"><button class="btn danger" style="width:100%" data-act="wipe">Slet alle træningsdata</button></div>';
+  return h;
+}
+function exportData(){return{app:'tobias-traening',version:1,exportedAt:new Date().toISOString(),program:S.program,programAt:S.programAt,settings:S.settings,workouts:S.workouts}}
+function importData(o){
+  if(!o||!Array.isArray(o.workouts))throw 0;
+  const byId=new Map(S.workouts.map(w=>[w.id,w]));let n=0;const months=new Set();
+  for(const w of o.workouts){if(!w||!w.id||!w.date||!Array.isArray(w.ex))continue;const l=byId.get(w.id);if(!l||(w.savedAt||0)>(l.savedAt||0)){byId.set(w.id,w);n++;months.add(monthKey(w.date))}}
+  S.workouts=[...byId.values()];sortW();
+  if(o.program&&(o.programAt||0)>(S.programAt||0)){S.program=o.program;S.programAt=o.programAt;pushProgram()}
+  persist();months.forEach(pushMonth);return n;
+}
+
+// ---------- Hændelser ----------
+const app=$('#app');
+app.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.f){const card=t.closest('[data-ex]'),row=t.closest('.set');const day=curDay(),d=draft(day),e=day.ex.find(x=>x.id===card.dataset.ex);const s=dex(d,e).sets[+row.dataset.i];s[t.dataset.f]=num(t.value);d.touched=true;persistSoon();return}
+  if(t.dataset.ed){const day=curDay();if(!S.program){S.program=clone(DEF)}const dd=S.program.find(x=>x.id===day.id);
+    if(t.dataset.ed==='title')dd.title=t.value;else{const e=dd.ex.find(x=>x.id===t.closest('[data-ex]').dataset.ex);if(t.dataset.ed==='t'){e.t=t.value;delete(S.drafts[day.id]||{ex:{}}).ex[e.id]}else e[t.dataset.ed]=t.value}
+    S.programAt=Date.now();persistSoon();clearTimeout(window.__pp);window.__pp=setTimeout(pushProgram,1500)}
+});
+app.addEventListener('change',async ev=>{
+  const t=ev.target;
+  if(t.dataset.ed==='kind'){render();return}
+  if(t.id==='hsel'){histEx=t.value;render();return}
+  if(t.id==='start'&&t.value){S.settings.start=t.value;S.programAt=Date.now();persist();pushProgram();render();return}
+  if(t.id==='imp'&&t.files[0]){try{const n=importData(JSON.parse(await t.files[0].text()));toast(n+' træninger importeret');render()}catch(e){toast('Filen kunne ikke læses som backup')}}
+});
+app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.f){ev.preventDefault();const all=[...app.querySelectorAll('input[data-f]')];const i=all.indexOf(ev.target);if(all[i+1])all[i+1].focus();else ev.target.blur()}});
+app.addEventListener('focusin',ev=>{if(ev.target.dataset.f)setTimeout(()=>ev.target.select&&ev.target.select(),0)});
+app.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;unlockAudio();
+  if(b.dataset.day){S.ui.day=b.dataset.day;editing=false;persist();render();window.scrollTo(0,0);return}
+  if(b.dataset.metric){histMetric=b.dataset.metric;render();return}
+  if(b.dataset.hist){openHist=openHist===b.dataset.hist?null:b.dataset.hist;render();return}
+  if(b.dataset.del){if(await ask('Slet denne træning? Det kan ikke fortrydes.','Slet')){const w=S.workouts.find(x=>x.id===b.dataset.del);S.workouts=S.workouts.filter(x=>x.id!==b.dataset.del);persist();if(w)pushMonth(monthKey(w.date));openHist=null;render();toast('Træning slettet')}return}
+  if(b.dataset.phase){S.settings.phase=b.dataset.phase;S.programAt=Date.now();persist();pushProgram();render();return}
+  if(b.dataset.tog){S.settings[b.dataset.tog]=!S.settings[b.dataset.tog];S.programAt=Date.now();persist();pushProgram();render();return}
+  const act=b.dataset.act;if(!act)return;
+  const day=curDay();
+  if(act==='done'||act==='add'||act==='rm'){
+    const card=b.closest('[data-ex]'),e=day.ex.find(x=>x.id===card.dataset.ex),d=draft(day),x=dex(d,e);d.touched=true;
+    if(act==='done'){const row=b.closest('.set'),s=x.sets[+row.dataset.i];row.querySelectorAll('input').forEach(inp=>s[inp.dataset.f]=num(inp.value));s.done=!s.done;row.classList.toggle('done',s.done);b.setAttribute('aria-pressed',s.done);persist();if(s.done&&S.settings.auto)startTimer(S.settings.preset);return}
+    if(act==='add'){const l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:'',r:l?l.r:'',done:false})}
+    if(act==='rm'&&x.sets.length>1)x.sets.pop();
+    persist();render();return}
+  if(act==='save'){
+    const d=draft(day);const ex=[];
+    for(const e of day.ex){const x=d.ex[e.id];if(!x)continue;const sets=x.sets.filter(s=>s.done).map(s=>({w:num(s.w),r:num(s.r)}));if(sets.length)ex.push({id:e.id,name:e.name,kind:e.kind,sets})}
+    if(!ex.length){toast('Tryk ✓ på de sæt, du har lavet, før du gemmer');return}
+    const w={id:uid(),date:d.date,dayId:day.id,dayName:day.name,title:day.title,week:Math.min(week(),12),phase:phase(),savedAt:Date.now(),ex};
+    S.workouts.push(w);sortW();delete S.drafts[day.id];persist();pushMonth(monthKey(w.date));render();window.scrollTo(0,0);toast('Træning gemt');return}
+  if(act==='clear'){if(await ask('Ryd alle indtastninger for i dag? Gemte træninger påvirkes ikke.','Ryd')){delete S.drafts[day.id];persist();render()}return}
+  if(act==='edit'){editing=true;render();return}
+  if(act==='editdone'){editing=false;persist();pushProgram();render();return}
+  if(act==='up'||act==='down'||act==='del'||act==='newex'){
+    if(!S.program)S.program=clone(DEF);const dd=S.program.find(x=>x.id===day.id);
+    if(act==='newex'){dd.ex.push({id:day.id+'-'+uid(),part:'Styrke',name:'Ny øvelse',kind:'kg',t1:'3 × 10',t2:'',t3:'',note:''})}
+    else{const id=b.closest('[data-ex]').dataset.ex,i=dd.ex.findIndex(x=>x.id===id);
+      if(act==='del'){if(!await ask('Fjern “'+dd.ex[i].name+'” fra '+dd.name.toLowerCase()+'? Gammel historik bliver liggende.','Fjern'))return;dd.ex.splice(i,1)}
+      else{const j=act==='up'?i-1:i+1;if(j<0||j>=dd.ex.length)return;[dd.ex[i],dd.ex[j]]=[dd.ex[j],dd.ex[i]]}}
+    S.programAt=Date.now();persist();pushProgram();render();return}
+  if(act==='resetprog'){if(await ask('Gendan standardprogrammet? Dine egne ændringer i øvelserne forsvinder, men historikken bliver.','Gendan')){S.program=null;S.programAt=Date.now();S.drafts={};persist();pushProgram();render();toast('Standardprogram gendannet')}return}
+  if(act==='export'){const name='traening-backup-'+todayISO()+'.json',data=JSON.stringify(exportData(),null,1);
+    let ok=false;try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:name,data});ok=true}}catch(e){}
+    if(!ok&&!window.claude){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();ok=true}catch(e){}}
+    if(ok)toast('Backup gemt');else{showExport=true;render();toast('Kopiér teksten og gem den i fx Noter')}return}
+  if(act==='copy'){try{await navigator.clipboard.writeText($('#exptxt').value);toast('Kopieret')}catch(e){$('#exptxt').select();toast('Markér og kopiér teksten manuelt')}return}
+  if(act==='imptxt'){try{const n=importData(JSON.parse($('#imptxt').value));toast(n+' træninger importeret');render()}catch(e){toast('Teksten er ikke en gyldig backup')}return}
+  if(act==='wipe'){if(await ask('Slet ALLE træninger og egne ændringer – også sikkerhedskopien på din Claude-konto? Eksportér først, hvis du er i tvivl.','Slet alt')){const months=new Set(S.workouts.map(w=>monthKey(w.date)));S.workouts=[];S.drafts={};S.program=null;S.programAt=Date.now();persist();months.forEach(pushMonth);pushProgram();render();toast('Alle data slettet')}return}
+});
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.tab=b.dataset.t;editing=false;showExport=false;persist();render();window.scrollTo(0,0)});
+
+// ---------- Hviletimer ----------
+const T={dur:S.settings.preset||90,end:null,left:S.settings.preset||90};let tInt=null,actx=null;
+const ic={play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+function unlockAudio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){if(!S.settings.sound||!actx)return;try{const t0=actx.currentTime;[0,.35,.7].forEach((o,i)=>{const os=actx.createOscillator(),g=actx.createGain();os.type='square';os.frequency.value=i===2?1320:880;g.gain.setValueAtTime(0.0001,t0+o);g.gain.exponentialRampToValueAtTime(0.35,t0+o+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+o+.25);os.connect(g).connect(actx.destination);os.start(t0+o);os.stop(t0+o+.3)})}catch(e){}}
+const mmss=s=>Math.floor(s/60)+':'+pad(Math.ceil(s)%60===0&&s%60!==0?0:Math.floor(s%60));
+function tDraw(){const left=T.end?Math.max(0,(T.end-Date.now())/1000):T.left;const sh=Math.ceil(left);$('#ttime').textContent=Math.floor(sh/60)+':'+pad(sh%60);
+  $('#tprog').style.width=(100*(1-left/T.dur))+'%';$('#timer').classList.toggle('run',!!T.end);$('#tplay').innerHTML=T.end?ic.pause:ic.play;$('#tplay').setAttribute('aria-label',T.end?'Pause':'Start hviletimer');
+  document.querySelectorAll('.pre').forEach(b=>b.classList.toggle('on',+b.dataset.p===T.dur));
+  if(T.end&&left<=0){T.end=null;T.left=T.dur;clearInterval(tInt);tInt=null;finish();tDraw()}}
+function startTimer(sec){unlockAudio();if(sec){T.dur=sec;T.left=sec}T.end=Date.now()+T.left*1000;clearInterval(tInt);tInt=setInterval(tDraw,250);tDraw()}
+function finish(){beep();const f=$('#flash');f.classList.remove('show');void f.offsetWidth;f.classList.add('show');clearTimeout(window.__ft);window.__ft=setTimeout(()=>f.classList.remove('show'),5000);document.title='Hvile slut!';setTimeout(()=>document.title='Træningslog',4000)}
+$('#flash').addEventListener('click',()=>$('#flash').classList.remove('show'));
+document.querySelectorAll('.pre').forEach(b=>b.addEventListener('click',()=>{const p=+b.dataset.p;S.settings.preset=p;persist();startTimer(p)}));
+$('#tplay').addEventListener('click',()=>{unlockAudio();if(T.end){T.left=Math.max(0,(T.end-Date.now())/1000);T.end=null;clearInterval(tInt);tInt=null;tDraw()}else{if(T.left<=0)T.left=T.dur;startTimer()}});
+$('#treset').addEventListener('click',()=>{T.end=null;T.left=T.dur;clearInterval(tInt);tInt=null;tDraw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tDraw()});
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+
+// ---------- Ikon til hjemmeskærm ----------
+try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#111213';g.fillRect(0,0,180,180);
+  g.fillStyle='#e8392f';g.beginPath();g.arc(90,90,62,0,7);g.fill();g.fillStyle='#111213';g.beginPath();g.arc(90,90,16,0,7);g.fill();
+  g.strokeStyle='#f2f1ec';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(22,90);g.lineTo(158,90);g.stroke();
+  const url=c.toDataURL('image/png');$('#ati').href=url;
+  const man={name:'Træningslog',short_name:'Træning',display:'standalone',background_color:'#111213',theme_color:'#111213',start_url:location.href.split('#')[0],icons:[{src:url,sizes:'180x180',type:'image/png'}]};
+  const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));document.head.appendChild(l)}catch(e){}
+
+render();tDraw();initCloud();
+}
+</script>
+</body>
+</html>
